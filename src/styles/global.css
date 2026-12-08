@@ -1,0 +1,441 @@
+/* ==========================================================================
+   NIGHTSHIFT: AFTER HOURS — global tokens, reset and shared chrome
+   ========================================================================== */
+
+:root {
+  --bg: #04060a;
+  --bg-deep: #020304;
+  --panel: rgba(9, 14, 18, 0.9);
+  --panel-solid: #0a1015;
+  --panel-soft: rgba(14, 21, 26, 0.72);
+  --ink: #e9e4d6;
+  --dim: #98a19b;
+  --faint: #5c6761;
+  --amber: #ffb457;
+  --amber-soft: #d68f32;
+  --amber-dim: #6d4c20;
+  --red: #ff5040;
+  --red-dim: #6e241c;
+  --teal: #8fe0cc;
+  --green: #7ed49a;
+  --line: rgba(233, 228, 214, 0.13);
+  --line-strong: rgba(233, 228, 214, 0.28);
+  --display: "Bahnschrift", "DIN Condensed", "Franklin Gothic Medium", "Arial Narrow", system-ui, sans-serif;
+  --mono: "SFMono-Regular", "Consolas", "Liberation Mono", "Courier New", monospace;
+  --ui-glow: 0 0 22px rgba(255, 180, 87, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+/* Touch look owns the canvas; screens keep their own scroll behaviour. */
+#stage canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #0a1117 0%, #020304 78%);
+}
+
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Screens
+   -------------------------------------------------------------------------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 320ms ease, visibility 320ms step-end;
+  overflow: hidden;
+}
+
+.screen.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 320ms ease, visibility 0ms;
+}
+
+.menu-screen.is-visible,
+.intro-screen.is-visible,
+.pause-screen.is-visible,
+.death-screen.is-visible,
+.win-screen.is-visible,
+.paycheck-screen.is-visible,
+.custom-screen.is-visible,
+.settings-screen.is-visible,
+.extras-screen.is-visible,
+.nightselect-screen.is-visible {
+  pointer-events: auto;
+}
+
+/* Subtle CRT texture for menu and results surfaces. */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.14) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  z-index: 5;
+}
+
+.hud-screen::after,
+.office-screen::after,
+.camera-screen::after {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Shared type
+   -------------------------------------------------------------------------- */
+
+p,
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 3px 6px;
+  border: 1px solid var(--line-strong);
+  border-bottom-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.ui-button {
+  pointer-events: auto;
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 15, 19, 0.62);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+
+.ui-button:hover:not(:disabled),
+.ui-button:focus-visible:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(255, 180, 87, 0.07);
+  box-shadow: var(--ui-glow);
+  transform: translateX(2px);
+}
+
+.ui-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ui-button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.ui-button.primary {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, #ffc271, #e79b3c);
+  color: #140d05;
+}
+
+.ui-button.primary:hover:not(:disabled),
+.ui-button.primary:focus-visible:not(:disabled) {
+  background: linear-gradient(180deg, #ffd39a, #f2a747);
+  color: #0a0703;
+  box-shadow: 0 0 28px rgba(255, 180, 87, 0.32);
+}
+
+.ui-button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--dim);
+}
+
+.ui-button.ghost:hover:not(:disabled) {
+  border-color: var(--line);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ui-button.big {
+  padding: 17px 32px;
+  font-size: 13px;
+}
+
+.ui-button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.chip {
+  padding: 8px 12px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+/* --------------------------------------------------------------------------
+   Boot screen
+   -------------------------------------------------------------------------- */
+
+#boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, #0b1114 0%, #020304 72%),
+    var(--bg-deep);
+  transition: opacity 600ms ease, visibility 600ms;
+}
+
+#boot-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-inner {
+  width: min(560px, 86vw);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.boot-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 32%, rgba(0, 0, 0, 0.7) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      rgba(255, 255, 255, 0.02) 4px,
+      transparent 5px
+    );
+}
+
+.boot-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.boot-kicker {
+  margin-bottom: 12px;
+  color: var(--faint);
+  font-size: 9px;
+  letter-spacing: 0.38em;
+}
+
+.boot-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(58px, 9vw, 112px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.boot-title span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--amber);
+}
+
+.boot-sub {
+  margin-top: 18px;
+  color: var(--amber-soft);
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+.boot-status {
+  min-height: 20px;
+  color: var(--amber);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.boot-bar {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.boot-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--amber);
+  transition: width 400ms ease;
+}
+
+.boot-error {
+  display: block;
+  padding: 16px;
+  border: 1px solid var(--red-dim);
+  background: rgba(255, 80, 64, 0.06);
+  color: #ffb7ac;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.boot-error[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Debug overlay (development only)
+   -------------------------------------------------------------------------- */
+
+.debug-overlay {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: none;
+  min-width: 560px;
+  max-width: 92vw;
+  padding: 14px 18px;
+  border: 1px solid rgba(143, 224, 204, 0.32);
+  background: rgba(2, 7, 8, 0.94);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.debug-overlay.visible {
+  display: block;
+}
+
+.debug-text {
+  margin: 0;
+  color: #b7f0e1;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+/* Utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Performance mode: backdrop blur is expensive on old mobile GPUs. */
+body.performance-mode .hud-clock,
+body.performance-mode .hud-power,
+body.performance-mode .cam-directory,
+body.performance-mode .cam-right,
+body.performance-mode .menu-side {
+  backdrop-filter: none;
+}
+
+body.performance-mode .pause-screen {
+  backdrop-filter: none;
+}

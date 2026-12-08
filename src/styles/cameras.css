@@ -1,0 +1,522 @@
+/* ==========================================================================
+   Security tablet overlay: directory, floor plan and diagnostics
+   ========================================================================== */
+
+.camera-screen {
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(2, 5, 6, 0.34), transparent 18%, transparent 78%, rgba(2, 4, 5, 0.5)),
+    radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.42) 82%);
+}
+
+.cam-shell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 2.4vh, 26px) clamp(16px, 2.6vw, 38px);
+}
+
+.cam-head {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(143, 224, 204, 0.18);
+  pointer-events: none;
+}
+
+.cam-network {
+  color: var(--teal);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+}
+
+.cam-power {
+  margin-left: auto;
+  color: var(--teal);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.cam-power.low {
+  color: var(--red);
+}
+
+.cam-head-sub {
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+
+.cam-clock {
+  margin-left: auto;
+  color: var(--red);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  animation: cam-rec 1.8s steps(2, end) infinite;
+}
+
+@keyframes cam-rec {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.cam-layout {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 0;
+  padding: 18px 0;
+}
+
+.cam-directory,
+.cam-right {
+  pointer-events: auto;
+  border: 1px solid rgba(143, 224, 204, 0.2);
+  background: linear-gradient(160deg, rgba(4, 10, 11, 0.9), rgba(3, 7, 8, 0.82));
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.cam-directory {
+  width: clamp(190px, 16vw, 250px);
+  max-height: 100%;
+  padding: 14px;
+  overflow: auto;
+}
+
+.cam-right {
+  width: clamp(280px, 24vw, 380px);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cam-panel-title {
+  color: rgba(143, 224, 204, 0.7);
+  font-size: 8px;
+  letter-spacing: 0.26em;
+}
+
+.cam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 12px;
+}
+
+.cam-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.cam-item:hover {
+  color: var(--ink);
+  border-color: rgba(143, 224, 204, 0.2);
+  background: rgba(143, 224, 204, 0.04);
+}
+
+.cam-item.selected {
+  color: var(--amber);
+  border-color: rgba(255, 180, 87, 0.4);
+  background: rgba(255, 180, 87, 0.06);
+}
+
+.cam-item-number {
+  color: var(--teal);
+  font-size: 9px;
+}
+
+.cam-item.selected .cam-item-number {
+  color: var(--amber);
+}
+
+.cam-item-dot {
+  margin-left: auto;
+  font-size: 6px;
+  opacity: 0.4;
+}
+
+.cam-item.selected .cam-item-dot {
+  color: var(--red);
+  opacity: 1;
+}
+
+.cam-item.sabotaged .cam-item-name {
+  text-decoration: line-through;
+  color: var(--red);
+}
+
+.cam-note {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--faint);
+  font-size: 7px;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+}
+
+/* Floor plan -------------------------------------------------------------- */
+
+.cam-map-host {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(2, 5, 6, 0.6);
+  padding: 6px;
+}
+
+.camera-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 36vh;
+}
+
+.map-backdrop {
+  fill: #030708;
+}
+
+.map-room {
+  cursor: pointer;
+  outline: none;
+}
+
+.map-room-rect {
+  fill: #0c1514;
+  stroke: rgba(143, 224, 204, 0.22);
+  stroke-width: 0.09;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.map-room.hovered .map-room-rect {
+  fill: #14201e;
+  stroke: rgba(143, 224, 204, 0.5);
+}
+
+.map-room-rect.selected {
+  fill: #2a2112;
+  stroke: var(--amber);
+  stroke-width: 0.16;
+}
+
+.map-room-label {
+  fill: #7d938d;
+  font-family: var(--mono);
+  font-size: 0.68px;
+  letter-spacing: 0.03em;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-room.selected .map-room-label {
+  fill: #ffd9a1;
+}
+
+.map-camera-dot circle {
+  fill: var(--amber);
+  opacity: 0.85;
+}
+
+.map-camera-dot .map-camera-label {
+  fill: #100c06;
+  font-family: var(--mono);
+  font-size: 0.55px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-room.selected .map-camera-dot circle {
+  fill: #fff2d8;
+}
+
+.map-vent-route {
+  fill: none;
+  stroke: rgba(255, 180, 87, 0.34);
+  stroke-width: 0.12;
+  stroke-dasharray: 0.28 0.22;
+  pointer-events: none;
+}
+
+.map-vent-cam {
+  cursor: pointer;
+}
+
+.map-vent-cam circle {
+  fill: rgba(8, 10, 9, 0.92);
+  stroke: rgba(255, 180, 87, 0.55);
+  stroke-width: 0.12;
+}
+
+.map-vent-label {
+  fill: var(--amber);
+  font-family: var(--mono);
+  font-size: 0.42px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-vent-cam:hover circle,
+.map-vent-cam:focus-visible circle {
+  stroke: var(--ink);
+}
+
+.map-vent-cam.selected circle {
+  fill: var(--amber);
+  stroke: #fff2d8;
+}
+
+.map-vent-cam.selected .map-vent-label {
+  fill: #100c06;
+  font-weight: 700;
+}
+
+.map-office rect {
+  fill: rgba(143, 224, 204, 0.08);
+  stroke: rgba(143, 224, 204, 0.45);
+  stroke-width: 0.1;
+}
+
+.map-office-label {
+  fill: var(--teal);
+  font-family: var(--mono);
+  font-size: 0.7px;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-legend {
+  fill: #56655f;
+  font-family: var(--mono);
+  font-size: 0.56px;
+  letter-spacing: 0.05em;
+}
+
+/* Diagnostics ------------------------------------------------------------- */
+
+.cam-status {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cam-selected-label {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.cam-signal-text {
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.cam-signal-text.clear {
+  color: var(--teal);
+}
+
+.cam-signal-text.switching {
+  color: var(--amber);
+}
+
+.cam-signal-text.sabotaged {
+  color: var(--red);
+}
+
+.cam-obstruction {
+  display: none;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 80, 64, 0.3);
+  background: rgba(110, 36, 28, 0.14);
+}
+
+.cam-obstruction.visible {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cam-obstruction strong {
+  color: var(--red);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.cam-obstruction span {
+  color: var(--faint);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+.cam-footer {
+  display: flex;
+  gap: 26px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.cam-footer span:last-child {
+  margin-left: auto;
+}
+
+.cam-close {
+  display: none;
+  pointer-events: auto;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 180, 87, 0.4);
+  background: rgba(20, 13, 5, 0.8);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.cam-cycle {
+  pointer-events: auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(143, 224, 204, 0.28);
+  background: rgba(3, 8, 9, 0.7);
+  color: var(--teal);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.cam-cycle:hover,
+.cam-cycle:focus-visible {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+@media (pointer: coarse) {
+  /* Touch tablets can be wider than the mobile breakpoint; never trap them
+     behind a camera overlay without a visible close control. */
+  .cam-close {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 1100px) {
+  .cam-layout {
+    align-items: flex-start;
+  }
+  .cam-directory {
+    width: 180px;
+  }
+  .cam-right {
+    width: 260px;
+  }
+  .camera-map-svg {
+    max-height: 30vh;
+  }
+}
+
+@media (max-width: 800px), (max-height: 520px) {
+  .cam-shell {
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .cam-head {
+    gap: 8px;
+    padding-bottom: 7px;
+  }
+  .cam-network {
+    font-size: 8px;
+  }
+  .cam-head-sub,
+  .cam-clock {
+    display: none;
+  }
+  .cam-close {
+    display: inline-flex;
+  }
+  .cam-layout {
+    position: relative;
+    display: block;
+    padding: 8px 0 72px;
+    min-height: 0;
+  }
+  .cam-directory {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: auto;
+    max-height: 64px;
+    padding: 7px 8px;
+    overflow: hidden;
+  }
+  .cam-directory .cam-panel-title,
+  .cam-note {
+    display: none;
+  }
+  .cam-list {
+    flex-direction: row;
+    gap: 5px;
+    margin-top: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .cam-list::-webkit-scrollbar {
+    display: none;
+  }
+  .cam-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 92px;
+    padding: 8px 9px;
+  }
+  .cam-right {
+    display: none;
+  }
+  .cam-footer {
+    flex-wrap: wrap;
+    gap: 6px 9px;
+    padding-top: 7px;
+    font-size: 7px;
+  }
+  .cam-footer span:last-child {
+    display: none;
+  }
+  .cam-cycle {
+    display: inline-flex;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .cam-item {
+    min-width: 84px;
+  }
+  .cam-footer {
+    font-size: 6.5px;
+  }
+}

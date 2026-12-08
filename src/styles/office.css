@@ -1,0 +1,901 @@
+/* ==========================================================================
+   In-game HUD and physical office controls
+   ========================================================================== */
+
+.hud-screen {
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  padding: clamp(16px, 3vh, 34px) clamp(18px, 3vw, 42px);
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.hud-left,
+.hud-right {
+  position: absolute;
+  top: clamp(16px, 3vh, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+/* The tablet chrome carries its own compact power readout. */
+body.camera-open .hud-left,
+body.camera-open .hud-right {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+}
+
+.hud-left {
+  left: clamp(18px, 3vw, 42px);
+}
+
+.hud-right {
+  right: clamp(18px, 3vw, 42px);
+  align-items: flex-end;
+}
+
+.hud-label {
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.26em;
+}
+
+/* Clock ------------------------------------------------------------------- */
+
+.hud-clock {
+  min-width: 178px;
+  padding: 14px 16px;
+  border-left: 2px solid var(--amber);
+  background: linear-gradient(90deg, rgba(5, 8, 10, 0.82), rgba(5, 8, 10, 0.15));
+  backdrop-filter: blur(3px);
+}
+
+.hud-time {
+  display: block;
+  margin: 4px 0 2px;
+  font-family: var(--display);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+
+.hud-night {
+  color: var(--teal);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+}
+
+.hud-clock-track {
+  height: 2px;
+  margin-top: 10px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hud-clock-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--teal);
+  transition: width 300ms linear;
+}
+
+/* Camera status ----------------------------------------------------------- */
+
+.hud-camera {
+  min-width: 210px;
+  padding: 10px 14px;
+  border-left: 1px solid var(--line);
+  background: rgba(5, 8, 10, 0.45);
+}
+
+.hud-camera-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+
+.hud-cam-signal {
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.hud-cam-signal.live {
+  color: var(--teal);
+}
+
+.hud-cam-signal.live::before {
+  content: "\25cf";
+  margin-right: 5px;
+  color: var(--red);
+  animation: rec-blink 1.4s steps(2, end) infinite;
+}
+
+@keyframes rec-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.hud-cam-signal.sabotaged {
+  color: var(--red);
+}
+
+.hud-cam-name {
+  display: block;
+  margin-top: 5px;
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* Power ------------------------------------------------------------------- */
+
+.hud-power {
+  width: clamp(230px, 19vw, 290px);
+  padding: 14px 16px;
+  border-right: 2px solid var(--amber);
+  background: linear-gradient(270deg, rgba(5, 8, 10, 0.84), rgba(5, 8, 10, 0.2));
+  backdrop-filter: blur(3px);
+}
+
+.hud-power-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.hud-power-value {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+
+.hud-power-value.warning {
+  color: var(--amber);
+}
+
+.hud-power-value.critical,
+.hud-power-value.out {
+  color: var(--red);
+}
+
+.hud-power-track {
+  height: 5px;
+  margin: 8px 0 12px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.hud-power-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--teal);
+  transition: width 250ms linear, background-color 300ms ease;
+}
+
+.hud-power-fill.warning {
+  background: var(--amber);
+}
+
+.hud-power-fill.critical,
+.hud-power-fill.out {
+  background: var(--red);
+}
+
+.hud-usage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-usage-bars {
+  display: flex;
+  gap: 3px;
+}
+
+.hud-usage-bar {
+  width: 17px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.hud-usage-bar.on {
+  background: var(--amber);
+}
+
+.hud-usage-bar.on:last-child {
+  background: var(--red);
+}
+
+.hud-usage-label {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.hud-usage-label.warning {
+  color: var(--amber);
+}
+
+.hud-usage-label.critical,
+.hud-usage-label.out {
+  color: var(--red);
+}
+
+.hud-screen.power-warning .hud-power {
+  animation: power-throb 2.4s ease-in-out infinite;
+}
+
+.hud-screen.power-critical .hud-power {
+  border-color: var(--red);
+  animation: power-throb 1.1s ease-in-out infinite;
+}
+
+@keyframes power-throb {
+  50% {
+    background: linear-gradient(270deg, rgba(60, 14, 10, 0.6), rgba(5, 8, 10, 0.2));
+  }
+}
+
+/* Hints and subtitles ----------------------------------------------------- */
+
+.hud-hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(120px, 18vh, 190px);
+  width: min(620px, 80vw);
+  transform: translate(-50%, 8px);
+  color: var(--amber);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.hud-hint.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Phone recordings own the lower third; never stack a hint on top of them. */
+.hud-hint.suppressed {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+.hud-subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(96px, 13vh, 140px);
+  width: min(780px, 82vw);
+  padding: 12px 20px;
+  transform: translateX(-50%);
+  border-left: 2px solid var(--amber-dim);
+  background: rgba(3, 6, 8, 0.82);
+  transition: opacity 200ms ease;
+  text-align: left;
+}
+
+.hud-subtitle-speaker {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--amber);
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: 0.22em;
+}
+
+.hud-subtitle-text {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(15px, 1.4vw, 20px);
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.hud-subtitle-track {
+  height: 1px;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hud-subtitle-progress {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--amber-dim);
+}
+
+/* Toasts ------------------------------------------------------------------ */
+
+.hud-toasts {
+  position: absolute;
+  top: clamp(96px, 14vh, 150px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.hud-toast {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 180, 87, 0.42);
+  background: rgba(4, 8, 9, 0.9);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  animation: toast-in 300ms ease both;
+}
+
+.hud-toast strong {
+  color: var(--amber);
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: 0.14em;
+}
+
+.hud-toast span {
+  color: var(--dim);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.hud-toast.leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Office control bar
+   -------------------------------------------------------------------------- */
+
+.office-screen {
+  pointer-events: none;
+}
+
+.office-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(18px, 3.4vh, 36px);
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  align-items: stretch;
+  gap: 10px;
+  transition: opacity 300ms ease;
+}
+
+.office-side {
+  display: flex;
+  gap: 6px;
+}
+
+.office-control {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 126px;
+  padding: 9px 11px;
+  border: 1px solid rgba(233, 228, 214, 0.2);
+  background: linear-gradient(180deg, rgba(8, 12, 14, 0.88), rgba(4, 7, 9, 0.92));
+  color: var(--dim);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+  text-align: left;
+}
+
+.office-control:hover:not(:disabled) {
+  border-color: var(--amber-dim);
+  color: var(--ink);
+}
+
+.office-control:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.office-control kbd {
+  flex: 0 0 auto;
+  min-width: 24px;
+  border-color: rgba(255, 255, 255, 0.22);
+  font-size: 9px;
+}
+
+.office-control-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.office-control-name {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  color: var(--faint);
+}
+
+.office-control-state {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.office-control.active {
+  border-color: rgba(255, 180, 87, 0.55);
+  background: linear-gradient(180deg, rgba(46, 33, 15, 0.9), rgba(15, 11, 6, 0.94));
+}
+
+.office-control.active .office-control-state {
+  color: var(--amber);
+}
+
+.office-control.moving .office-control-state {
+  color: var(--teal);
+}
+
+.office-control.office-light.active {
+  border-color: rgba(143, 224, 204, 0.5);
+}
+
+.office-control.office-light.active .office-control-state {
+  color: var(--teal);
+}
+
+.office-tablet-control {
+  display: flex;
+  align-items: center;
+}
+
+.office-center {
+  display: flex;
+  align-items: stretch;
+}
+
+.office-control.office-vent {
+  min-width: 178px;
+  border-color: rgba(143, 224, 204, 0.32);
+  justify-content: flex-start;
+}
+
+.office-control.office-vent.active {
+  border-color: var(--teal);
+  color: var(--teal);
+  box-shadow: inset 0 0 24px rgba(143, 224, 204, 0.12);
+}
+
+.office-control.office-vent.alert {
+  border-color: var(--red);
+  animation: vent-alert-pulse 900ms steps(2, end) infinite;
+}
+
+.office-control.office-vent.motion {
+  border-color: var(--amber);
+}
+
+.office-vent-badge {
+  margin-left: auto;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  font-size: 6.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--teal);
+}
+
+.office-vent-badge.motion {
+  color: var(--amber);
+}
+
+.office-vent-badge.alert {
+  color: var(--red);
+}
+
+.office-vent-badge.sealed {
+  color: var(--teal);
+}
+
+@keyframes vent-alert-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 8px rgba(255, 60, 43, 0.12);
+  }
+  50% {
+    box-shadow: inset 0 0 30px rgba(255, 60, 43, 0.32);
+  }
+}
+
+/* HUD vent telemetry ------------------------------------------------------ */
+
+.hud-vent {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--teal);
+  font-size: 7px;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+}
+
+.hud-vent-icon {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.hud-vent-detail {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 6px;
+  letter-spacing: 0.08em;
+}
+
+.hud-vent.motion {
+  color: var(--amber);
+}
+
+.hud-vent.alert {
+  color: var(--red);
+  animation: hud-vent-blink 850ms steps(2, end) infinite;
+}
+
+.hud-vent.sealed {
+  color: var(--teal);
+}
+
+@keyframes hud-vent-blink {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.office-control.office-pause {
+  min-width: 88px;
+  justify-content: center;
+}
+
+.office-control.office-tablet {
+  min-width: 158px;
+  justify-content: center;
+  border-color: rgba(255, 180, 87, 0.3);
+  color: var(--dim);
+}
+
+.office-control.office-tablet span {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+
+.office-control.office-tablet.active {
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: inset 0 0 20px rgba(255, 180, 87, 0.08);
+}
+
+.office-screen.tablet-open .office-controls {
+  opacity: 0.22;
+}
+
+/* --------------------------------------------------------------------------
+   Power-outage overlay
+   -------------------------------------------------------------------------- */
+
+.blackout-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 36vh;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.86) 78%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.7), transparent);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.1s ease, visibility 1.1s;
+  pointer-events: none;
+}
+
+.blackout-layer.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.blackout-eyes {
+  display: flex;
+  gap: 26px;
+  margin-bottom: 26px;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.blackout-layer.warning .blackout-eyes {
+  opacity: 1;
+}
+
+.blackout-eye {
+  width: 13px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffcf8a;
+  box-shadow:
+    0 0 18px 6px rgba(255, 180, 87, 0.55),
+    0 0 46px 16px rgba(255, 120, 40, 0.16);
+  animation: eye-flicker 2.8s steps(2, end) infinite;
+}
+
+@keyframes eye-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.25;
+  }
+  23% {
+    opacity: 1;
+  }
+  61% {
+    opacity: 0.1;
+  }
+  62% {
+    opacity: 0.9;
+  }
+  78% {
+    opacity: 0.4;
+  }
+}
+
+.blackout-text {
+  color: var(--red);
+  font-family: var(--display);
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-shadow: 0 0 34px rgba(255, 60, 40, 0.3);
+}
+
+.blackout-sub {
+  margin-top: 10px;
+  color: var(--faint);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .hud-subtitle {
+    bottom: 148px;
+  }
+  .office-control {
+    min-width: 104px;
+  }
+  .office-control.office-tablet {
+    min-width: 118px;
+  }
+  .office-control-name {
+    font-size: 7px;
+  }
+  .office-control.office-pause {
+    position: fixed;
+    top: 46%;
+    right: max(10px, env(safe-area-inset-right));
+    z-index: 6;
+    width: 46px;
+    height: 52px;
+    min-width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .office-pause .office-control-copy,
+  .office-pause kbd {
+    display: none;
+  }
+  .office-pause::before {
+    content: "II";
+    font-family: var(--display);
+    font-size: 18px;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (max-width: 720px) {
+  .hud {
+    padding: max(10px, env(safe-area-inset-top)) 10px 10px;
+  }
+  .hud-left,
+  .hud-right {
+    top: max(10px, env(safe-area-inset-top));
+    gap: 8px;
+  }
+  .hud-left {
+    left: max(10px, env(safe-area-inset-left));
+  }
+  .hud-right {
+    right: max(10px, env(safe-area-inset-right));
+  }
+  .hud-clock {
+    min-width: 112px;
+    padding: 8px 10px;
+  }
+  .hud-time {
+    font-size: 34px;
+  }
+  .hud-camera {
+    display: none;
+  }
+  .hud-power {
+    width: 148px;
+    padding: 8px 10px;
+  }
+  .hud-power-value {
+    font-size: 22px;
+  }
+  .hud-power-track {
+    margin: 6px 0 8px;
+  }
+  .hud-usage-bar {
+    width: 10px;
+  }
+  .hud-usage-label {
+    font-size: 7px;
+  }
+  .hud-hint {
+    bottom: 238px;
+    width: 92vw;
+    font-size: 10px;
+  }
+  .hud-subtitle {
+    bottom: 218px;
+    width: 94vw;
+    padding: 9px 12px;
+  }
+  .hud-toasts {
+    top: 118px;
+  }
+  .office-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: calc(100vw - 20px);
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .office-side {
+    display: contents;
+  }
+  .office-tablet-control {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .office-side.left .office-door {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .office-side.left .office-light {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .office-center {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .office-side.right .office-door {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .office-side.right .office-light {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .office-vent-badge {
+    display: none;
+  }
+  .office-tablet-control,
+  .office-control {
+    width: 100%;
+    min-width: 0;
+  }
+  .office-control {
+    min-height: 46px;
+    padding: 8px 9px;
+  }
+  .office-control kbd {
+    display: none;
+  }
+  .office-control-state {
+    font-size: 10px;
+  }
+  .office-control.office-pause {
+    position: fixed;
+    width: 46px;
+    min-width: 46px;
+    padding: 0;
+  }
+  .blackout-layer {
+    padding-top: 30vh;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .office-controls {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 4px;
+    width: auto;
+    max-width: 760px;
+    margin-inline: auto;
+    justify-content: center;
+  }
+  .office-control {
+    width: auto;
+    min-width: 88px;
+    min-height: 44px;
+    padding: 5px 8px;
+  }
+  .office-control kbd {
+    display: none;
+  }
+  .office-tablet-control {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 108px;
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .office-side {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  .office-controls {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .hud-left {
+    left: max(14px, env(safe-area-inset-left));
+  }
+  .hud-right {
+    right: max(14px, env(safe-area-inset-right));
+  }
+  .hud-hint {
+    bottom: 96px;
+  }
+  .hud-subtitle {
+    bottom: 82px;
+  }
+}

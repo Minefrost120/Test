@@ -1,0 +1,1148 @@
+/* ==========================================================================
+   End-of-shift payroll, evidence archive and document reader
+   ========================================================================== */
+
+.paycheck-screen {
+  background:
+    radial-gradient(ellipse at 24% 12%, rgba(255, 180, 87, 0.16), transparent 46%),
+    radial-gradient(ellipse at 78% 84%, rgba(90, 124, 108, 0.08), transparent 52%),
+    linear-gradient(115deg, rgba(10, 10, 8, 0.99), rgba(3, 5, 7, 0.98));
+}
+
+.paycheck-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(1080px, 94vw);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 44px) 0;
+  overflow-y: auto;
+}
+
+.paycheck-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paycheck-kicker {
+  color: var(--faint);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+}
+
+.paycheck-title {
+  font-family: var(--display);
+  font-size: clamp(34px, 4.4vw, 58px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+}
+
+.paycheck-sub {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.paycheck-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(18px, 3vw, 34px);
+  align-items: start;
+}
+
+/* --------------------------------------------------------------------------
+   The paper
+   -------------------------------------------------------------------------- */
+
+.paycheck-paper {
+  --paper: #e3d7b6;
+  --paper-ink: #241f16;
+  --paper-dim: #6b5f48;
+  --paper-line: rgba(60, 48, 29, 0.34);
+  position: relative;
+  padding: 14px 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(84, 68, 42, 0.045) 0,
+      rgba(84, 68, 42, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(ellipse at 18% 8%, rgba(112, 88, 44, 0.16), transparent 32%),
+    radial-gradient(ellipse at 84% 92%, rgba(92, 70, 34, 0.2), transparent 36%),
+    linear-gradient(178deg, #e9dfc3 0%, var(--paper) 46%, #d9cba7 100%);
+  color: var(--paper-ink);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.62),
+    0 2px 0 rgba(255, 255, 255, 0.18) inset,
+    0 -14px 34px rgba(57, 43, 22, 0.24) inset;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: paperFeed 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.paycheck-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 3px,
+      rgba(255, 255, 255, 0.035) 4px,
+      transparent 5px
+    ),
+    radial-gradient(ellipse at 50% 38%, transparent 42%, rgba(72, 55, 28, 0.16) 100%);
+  mix-blend-mode: multiply;
+}
+
+.paycheck-perforation {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 7px;
+  background-image: radial-gradient(circle, #070a0b 0 2.6px, transparent 2.8px);
+  background-size: 12px 7px;
+  background-repeat: repeat-x;
+  background-position: 0 -2px;
+  z-index: 2;
+}
+
+.paycheck-perforation.bottom {
+  top: auto;
+  bottom: 0;
+  background-position: 0 3px;
+}
+
+.paycheck-paper-inner {
+  position: relative;
+  z-index: 1;
+  padding: 20px clamp(18px, 3vw, 30px) 24px;
+}
+
+.paycheck-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+
+.paycheck-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--paper-ink);
+}
+
+.paycheck-star {
+  color: #7c2418;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.paycheck-logo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.paycheck-company {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.paycheck-department {
+  color: var(--paper-dim);
+  font-size: 8px;
+  letter-spacing: 0.24em;
+}
+
+.paycheck-meta {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 0;
+}
+
+.paycheck-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 1.5px 0;
+}
+
+.paycheck-meta-label {
+  color: var(--paper-dim);
+  letter-spacing: 0.1em;
+  font-size: 9px;
+}
+
+.paycheck-meta-value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.paycheck-shift .paycheck-meta-value {
+  letter-spacing: 0.06em;
+}
+
+.paycheck-rule {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--paper-line);
+  border-top: 1px dashed rgba(60, 48, 29, 0.3);
+}
+
+.paycheck-section-title {
+  margin-top: 5px;
+  color: var(--paper-dim);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+}
+
+.paycheck-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+  border-bottom: 1px dotted rgba(60, 48, 29, 0.2);
+}
+
+.paycheck-row-label {
+  color: #3a3125;
+}
+
+.paycheck-row-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.paycheck-row.deduction .paycheck-row-value {
+  color: #73301f;
+}
+
+.paycheck-row.flagged {
+  font-style: italic;
+}
+
+.paycheck-row.total {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--paper-ink);
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.paycheck-row.subtotal {
+  border-bottom: 0;
+  color: var(--paper-dim);
+  font-size: 9.5px;
+}
+
+.paycheck-net {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  margin: 8px 0 6px;
+  padding: 9px 8px;
+  border: 2px solid var(--paper-ink);
+  background: rgba(60, 48, 29, 0.07);
+}
+
+.paycheck-net-label {
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+
+.paycheck-net-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.paycheck-rare {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 7px 8px;
+  border-left: 3px solid #7c2418;
+  background: rgba(124, 36, 24, 0.08);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.paycheck-rare-label {
+  color: #7c2418;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+}
+
+.paycheck-rare-copy {
+  color: #3b2c20;
+}
+
+.paycheck-signs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.paycheck-signature,
+.paycheck-approval {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.paycheck-signature-line {
+  height: 1px;
+  background: var(--paper-ink);
+  opacity: 0.7;
+}
+
+.paycheck-signature-label {
+  color: var(--paper-dim);
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+}
+
+.paycheck-notice {
+  margin-top: 14px;
+  color: var(--paper-dim);
+  font-size: 7.5px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.paycheck-stamp {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin: 6px 10px -4px 0;
+  padding: 7px 13px;
+  border: 3px double rgba(124, 36, 24, 0.78);
+  color: rgba(124, 36, 24, 0.85);
+  text-align: center;
+  transform: rotate(-7deg) scale(1.6);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.paycheck-stamp.pending {
+  border-color: rgba(80, 60, 20, 0.7);
+  color: rgba(80, 60, 20, 0.8);
+}
+
+.paycheck-stamp-main {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.paycheck-stamp-sub {
+  font-size: 7px;
+  letter-spacing: 0.16em;
+}
+
+.paycheck-stamp-date {
+  font-size: 7px;
+  letter-spacing: 0.12em;
+}
+
+.paycheck-paper.complete .paycheck-stamp {
+  animation: stampIn 420ms cubic-bezier(0.18, 1.4, 0.4, 1) 120ms both;
+}
+
+/* Printing: each row lands like a line from a dot-matrix head. */
+.paycheck-receipt .pay-line {
+  opacity: 0;
+}
+
+.paycheck-receipt .pay-line.printed {
+  animation: payLineIn 220ms steps(4) both;
+  opacity: 1;
+}
+
+.paycheck-receipt .pay-line.printed:nth-child(3n) {
+  animation-duration: 160ms;
+}
+
+@keyframes payLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+    filter: blur(0.6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes paperFeed {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scaleY(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.7);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.94);
+  }
+  100% {
+    opacity: 0.88;
+    transform: rotate(-8deg) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Side panel: story payoff, new evidence, actions
+   -------------------------------------------------------------------------- */
+
+.paycheck-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.paycheck-story {
+  display: none;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--amber);
+  background: rgba(255, 180, 87, 0.045);
+}
+
+.paycheck-story.visible {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.paycheck-story.secret {
+  border-left-color: var(--red);
+  background: rgba(110, 36, 28, 0.1);
+}
+
+.paycheck-ending-label {
+  color: var(--amber);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+
+.paycheck-story.secret .paycheck-ending-label {
+  color: var(--red);
+}
+
+.paycheck-ending-copy {
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.8;
+}
+
+.paycheck-ending-copy.dim {
+  color: var(--faint);
+}
+
+.paycheck-unlocks {
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(8, 12, 14, 0.55);
+}
+
+.paycheck-unlocks.visible {
+  display: flex;
+}
+
+.paycheck-unlocks-label {
+  color: var(--teal);
+  font-size: 8px;
+  letter-spacing: 0.22em;
+}
+
+.paycheck-unlock-title {
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.paycheck-unlock-more {
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.paycheck-archive-count {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.paycheck-meta-extra {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.paycheck-meta-extra-line {
+  color: var(--dim);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+.paycheck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.paycheck-actions.ready {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.paycheck-actions .ui-button {
+  flex: 1 1 auto;
+}
+
+.paycheck-continue {
+  flex-basis: 100%;
+}
+
+.paycheck-hint {
+  min-height: 16px;
+  color: var(--dim);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+.paycheck-footnote {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+/* --------------------------------------------------------------------------
+   Extras: tabs, archive cards
+   -------------------------------------------------------------------------- */
+
+.extras-summary {
+  margin-top: 7px;
+  color: var(--teal);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+}
+
+.extras-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.extras-tab {
+  appearance: none;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 15, 0.55);
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.extras-tab:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.extras-tab.selected {
+  border-color: var(--amber);
+  background: rgba(255, 180, 87, 0.08);
+  color: var(--amber);
+}
+
+.extras-panel-body {
+  flex: 1;
+  padding-top: 16px;
+}
+
+.extras-panel-intro {
+  margin-bottom: 14px;
+}
+
+.extras-panel-copy {
+  max-width: 780px;
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.archive-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 132px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(160deg, rgba(19, 24, 26, 0.7), rgba(7, 10, 12, 0.85)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 4px);
+  color: inherit;
+  font-family: var(--mono);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+}
+
+.archive-card.found:hover,
+.archive-card.found:focus-visible {
+  border-color: var(--amber);
+  background: rgba(255, 180, 87, 0.055);
+  transform: translateY(-2px);
+}
+
+.archive-card.locked {
+  cursor: default;
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.archive-card-kind {
+  color: var(--teal);
+  font-size: 7.5px;
+  letter-spacing: 0.22em;
+}
+
+.archive-card.locked .archive-card-kind {
+  color: var(--faint);
+}
+
+.archive-card-title {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
+.archive-card.locked .archive-card-title {
+  color: var(--faint);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+}
+
+.archive-card-source {
+  color: var(--faint);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.archive-card-hint {
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.archive-card-lock {
+  margin-top: auto;
+  color: var(--faint);
+  font-size: 7.5px;
+  letter-spacing: 0.24em;
+}
+
+.archive-card-open {
+  margin-top: auto;
+  color: var(--amber);
+  font-size: 7.5px;
+  letter-spacing: 0.22em;
+}
+
+.scare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scare-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 196px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, rgba(17, 21, 23, 0.8), rgba(6, 8, 10, 0.9));
+}
+
+.scare-card.seen {
+  border-color: var(--red-dim);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 80, 64, 0.12), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, rgba(24, 17, 16, 0.9), rgba(7, 8, 9, 0.95));
+}
+
+.scare-glyph {
+  color: var(--faint);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.scare-card.seen .scare-glyph {
+  color: var(--red);
+  text-shadow: 0 0 18px rgba(255, 80, 64, 0.42);
+}
+
+.scare-role {
+  color: var(--teal);
+  font-size: 7.5px;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+}
+
+.scare-name {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.scare-card.locked .scare-name {
+  color: var(--faint);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.scare-copy {
+  color: var(--dim);
+  font-size: 9.5px;
+  line-height: 1.65;
+}
+
+.scare-card.locked .scare-copy {
+  color: var(--faint);
+}
+
+.scare-play.ui-button {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 8px 12px;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+
+.extras-achievements {
+  margin-top: 22px;
+}
+
+.extras-best-panel {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.extras-ending-ready {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--red-dim);
+  border-left: 2px solid var(--red);
+  background: rgba(110, 36, 28, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   Document reader
+   -------------------------------------------------------------------------- */
+
+.reader-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 4vh, 40px);
+  background: rgba(2, 4, 5, 0.82);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.reader-paper {
+  position: relative;
+  width: min(720px, 94vw);
+  max-height: min(86vh, 900px);
+  overflow-y: auto;
+  padding: clamp(20px, 3vw, 32px);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(84, 68, 42, 0.04) 0 1px,
+      transparent 1px 4px
+    ),
+    radial-gradient(ellipse at 84% 6%, rgba(104, 80, 38, 0.16), transparent 36%),
+    linear-gradient(176deg, #e9dfc3, #ddd0ae);
+  color: #241f16;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.7);
+  animation: paperFeed 240ms ease both;
+}
+
+.reader-head {
+  position: relative;
+  padding-right: 34px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #241f16;
+}
+
+.reader-kicker {
+  color: #6b5f48;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.reader-title {
+  margin: 5px 0 3px;
+  font-family: var(--mono);
+  font-size: clamp(20px, 2.6vw, 28px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.reader-date {
+  color: #6b5f48;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
+.reader-close {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(36, 31, 22, 0.35);
+  background: transparent;
+  color: #241f16;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.reader-close:hover {
+  background: rgba(36, 31, 22, 0.08);
+}
+
+.reader-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 16px 0;
+}
+
+.reader-copy {
+  color: #332b1f;
+  font-size: 11.5px;
+  line-height: 1.85;
+}
+
+.reader-tape {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(36, 31, 22, 0.35);
+}
+
+.reader-tape-label {
+  color: #6b5f48;
+  font-size: 8px;
+  letter-spacing: 0.24em;
+}
+
+.reader-tape-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 8px;
+}
+
+.reader-play.ui-button {
+  padding: 9px 16px;
+  border-color: #241f16;
+  background: #241f16;
+  color: #ece2c6;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.reader-play.ui-button:hover {
+  background: #3a2f20;
+  border-color: #3a2f20;
+  color: #fff4d8;
+}
+
+.reader-tape-status {
+  color: #6b5f48;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.reader-tape-track {
+  height: 3px;
+  background: rgba(36, 31, 22, 0.16);
+  overflow: hidden;
+}
+
+.reader-tape-progress {
+  height: 100%;
+  width: 0%;
+  background: #7c2418;
+  transition: width 120ms linear;
+}
+
+.reader-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.reader-line {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 8px;
+  border-left: 2px solid transparent;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.reader-line.active {
+  border-left-color: #7c2418;
+  background: rgba(124, 36, 24, 0.07);
+}
+
+.reader-speaker {
+  color: #7c2418;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  line-height: 1.7;
+}
+
+.reader-line-text {
+  color: #2c2519;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.reader-related {
+  padding: 12px 0;
+  border-top: 1px solid rgba(36, 31, 22, 0.22);
+}
+
+.reader-related-label {
+  margin-bottom: 6px;
+  color: #6b5f48;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+}
+
+.reader-related-item {
+  color: #332b1f;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.reader-related-item.locked {
+  color: #8a7d63;
+  font-style: italic;
+}
+
+.reader-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(36, 31, 22, 0.22);
+}
+
+.reader-foot-note {
+  color: #6b5f48;
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+}
+
+.reader-foot .ui-button.ghost {
+  border-color: rgba(36, 31, 22, 0.3);
+  color: #332b1f;
+}
+
+.reader-foot .ui-button.ghost:hover {
+  border-color: #241f16;
+  color: #241f16;
+  background: rgba(36, 31, 22, 0.07);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .paycheck-layout {
+    grid-template-columns: 1fr;
+  }
+  .paycheck-side {
+    order: 2;
+  }
+  .archive-grid,
+  .scare-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .paycheck-shell {
+    width: 100%;
+    padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  .paycheck-title {
+    font-size: clamp(30px, 10vw, 42px);
+  }
+  .paycheck-paper-inner {
+    padding: 16px 14px 20px;
+  }
+  .paycheck-receipt {
+    font-size: 9.5px;
+  }
+  .paycheck-company {
+    font-size: 12.5px;
+  }
+  .paycheck-net-value {
+    font-size: 17px;
+  }
+  .paycheck-stamp {
+    margin-right: 4px;
+    padding: 6px 10px;
+  }
+  .paycheck-stamp-main {
+    font-size: 13px;
+  }
+  .paycheck-actions .ui-button {
+    flex: 1 1 100%;
+  }
+  .archive-grid,
+  .scare-grid {
+    grid-template-columns: 1fr;
+  }
+  .extras-tab {
+    padding: 7px 9px;
+    font-size: 8px;
+  }
+  .reader-overlay {
+    padding: 8px;
+  }
+  .reader-paper {
+    max-height: 92vh;
+    padding: 18px 15px;
+  }
+  .reader-line {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .reader-signs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .paycheck-shell {
+    padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  }
+  .paycheck-head {
+    display: none;
+  }
+  .paycheck-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 16px;
+  }
+  .paycheck-paper-inner {
+    padding: 12px 16px;
+  }
+  .paycheck-receipt {
+    font-size: 9px;
+  }
+  .paycheck-signs {
+    margin-top: 10px;
+  }
+  .reader-paper {
+    max-height: 94vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paycheck-paper,
+  .paycheck-receipt .pay-line.printed,
+  .paycheck-paper.complete .paycheck-stamp,
+  .reader-paper {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}

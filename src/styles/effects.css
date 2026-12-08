@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Full-screen analog effects
+   ========================================================================== */
+
+.fx-static {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+
+.fx-glitch {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  opacity: 0;
+  --glitch-strength: 0.7;
+  transition: opacity 120ms linear;
+}
+
+.fx-glitch::before,
+.fx-glitch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      rgba(255, 80, 64, 0.16) 3px,
+      transparent 4px,
+      transparent 11px
+    ),
+    linear-gradient(90deg, rgba(255, 40, 40, 0.16), transparent 38%, rgba(60, 180, 255, 0.16));
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.fx-glitch::before {
+  transform: translateX(-4px);
+}
+
+.fx-glitch::after {
+  transform: translateX(4px) scaleX(-1);
+}
+
+.fx-glitch.active {
+  opacity: calc(0.45 + var(--glitch-strength) * 0.55);
+  animation: glitch-tear 420ms steps(2, end) infinite;
+}
+
+.fx-glitch.active::before {
+  opacity: 0.7;
+  animation: glitch-shift-a 180ms steps(2, end) infinite;
+}
+
+.fx-glitch.active::after {
+  opacity: 0.55;
+  animation: glitch-shift-b 240ms steps(2, end) infinite;
+}
+
+@keyframes glitch-tear {
+  0% {
+    clip-path: inset(0 0 92% 0);
+    filter: none;
+  }
+  20% {
+    clip-path: inset(42% 0 38% 0);
+  }
+  40% {
+    clip-path: inset(78% 0 4% 0);
+  }
+  60% {
+    clip-path: inset(12% 0 74% 0);
+  }
+  80% {
+    clip-path: inset(56% 0 22% 0);
+  }
+  100% {
+    clip-path: inset(0 0 92% 0);
+  }
+}
+
+@keyframes glitch-shift-a {
+  50% {
+    transform: translateX(-14px) skewX(2deg);
+  }
+}
+
+@keyframes glitch-shift-b {
+  50% {
+    transform: translateX(18px) skewX(-2deg);
+  }
+}
+
+/* Global film vignette for menu/results screens (gameplay uses the composer). */
+.menu-screen::before,
+.intro-screen::before,
+.nightselect-screen::before,
+.custom-screen::before,
+.extras-screen::before,
+.settings-screen::before,
+.death-screen::before,
+.win-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 44%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.25), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.35));
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-glitch.active,
+  .fx-glitch.active::before,
+  .fx-glitch.active::after {
+    animation: none;
+    opacity: 0;
+  }
+  .menu-center,
+  .menu-side,
+  .intro-card {
+    animation: none;
+  }
+}
